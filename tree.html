@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>感恩樹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+main{display:flex;flex-direction:column;align-items:center;padding:0 1rem 3rem;text-align:center}
+#count{margin:.2rem 0 0}
+.demo{margin:1rem auto 0;padding:.5rem 1rem;border:1px dashed var(--gold-soft);border-radius:8px;color:var(--soft);font-size:.85rem;max-width:30rem}
+
+.treebox{position:relative;width:min(640px,100%,calc((100vh - 170px) * .75));aspect-ratio:3/4;margin:1.2rem auto 0}
+.treebox svg.tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.twinkle{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+#tags{position:absolute;inset:0}
+
+.tag{
+  position:absolute;width:var(--w);aspect-ratio:3/4;transform:translate(-50%,0) rotate(var(--r));
+  transform-origin:50% -60%;border:0;padding:0;cursor:pointer;background:none;
+  animation:sway 4.5s ease-in-out infinite;animation-delay:var(--d);
+}
+.tag::before{ /* string */
+  content:"";position:absolute;left:50%;top:-42%;width:1px;height:46%;background:var(--gold);opacity:.85;
+}
+.tag i{
+  position:absolute;inset:0;border-radius:3px 3px 5px 5px;background:var(--pc);
+  box-shadow:0 3px 8px rgba(0,0,0,.28);
+  clip-path:polygon(22% 0,78% 0,100% 18%,100% 100%,0 100%,0 18%);
+}
+.tag i::after{ /* hole + heart */
+  content:"";position:absolute;left:50%;top:10%;width:14%;aspect-ratio:1;margin-left:-7%;border-radius:50%;
+  background:rgba(120,100,60,.35);
+}
+.tag b{position:absolute;left:0;right:0;bottom:16%;font-weight:400;color:#B58A4C;font-size:calc(var(--w) * 0)}
+.tag[data-c="cream"]{--pc:#FBF5E6}.tag[data-c="sage"]{--pc:#E3EBD9}.tag[data-c="blush"]{--pc:#F6E1DA}.tag[data-c="honey"]{--pc:#F7E7C4}
+.tag:hover,.tag:focus-visible{z-index:5;filter:brightness(1.06)}
+.tag:hover i,.tag:focus-visible i{box-shadow:0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.3)}
+.tag:focus-visible{outline:none}
+.tag.new{animation:grow .9s cubic-bezier(.3,1.5,.5,1) both,sway 4.5s ease-in-out .9s infinite}
+@keyframes sway{50%{transform:translate(-50%,0) rotate(calc(var(--r) * -1))}}
+@keyframes grow{from{transform:translate(-50%,-30%) scale(0);opacity:0}}
+
+.empty{position:absolute;left:0;right:0;top:46%;color:#F6EEDA;font-size:.95rem;letter-spacing:.1em;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+
+.cta{margin-top:1.6rem;display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+.cta a{text-decoration:none}
+
+/* reading modal */
+#read .paper{width:min(400px,100%);padding:2rem 1.6rem 1.3rem;text-align:left;transform:scale(.9);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+#read.open .paper{transform:none}
+#rText{margin:0;font-size:1.15rem;line-height:2.15rem;letter-spacing:.06em;white-space:pre-wrap;word-break:break-word;min-height:4.3rem}
+#rName{text-align:right;margin:.6rem 0 0;color:rgba(74,64,51,.8)}
+.rnav{display:flex;gap:.8rem;margin-top:1.4rem}
+#read .btn.ghost{color:#F6EEDA;border-color:rgba(246,238,218,.5);padding:.7rem 1.4rem}
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="index.html">歲末感恩</a>
+  <a class="link" href="index.html">我也要寫一張 →</a>
+</nav>
+<main>
+  <header>
+    <p class="eyebrow">歲末感恩</p>
+    <h1>感恩樹</h1>
+    <p class="lead" id="count">正在把便條掛上樹…</p>
+  </header>
+  <p class="demo" id="demo" hidden>示範模式：網站還沒連接 Google 試算表，目前顯示的是範例便條。</p>
+
+  <div class="treebox" id="box">
+    <svg class="tree" viewBox="0 0 300 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tree1)"/><stop offset="1" stop-color="var(--tree2)"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tree1)"/><stop offset="1" stop-color="var(--tree3)"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#F7DFA6" stop-opacity=".9"/><stop offset="1" stop-color="#F7DFA6" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="150" cy="378" rx="120" ry="10" fill="#000" opacity=".08"/>
+      <rect x="138" y="335" width="24" height="44" rx="3" fill="var(--trunk)"/>
+      <path d="M150 180 L32 342 Q150 360 268 342 Z" fill="url(#g2)"/>
+      <path d="M150 100 L52 242 Q150 258 248 242 Z" fill="url(#g2)"/>
+      <path d="M150 40 L72 152 Q150 166 228 152 Z" fill="url(#g1)"/>
+      <!-- garlands -->
+      <g fill="none" stroke="var(--gold-soft)" stroke-width="1.3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".9">
+        <path d="M98 118 Q150 140 196 112"/>
+        <path d="M76 205 Q150 236 222 196"/>
+        <path d="M58 296 Q150 334 244 286"/>
+      </g>
+      <!-- lights -->
+      <g fill="#F2D58F">
+        <circle class="twinkle" cx="118" cy="127" r="2.2"/>
+        <circle class="twinkle" cx="176" cy="124" r="2.2" style="animation-delay:.9s"/>
+        <circle class="twinkle" cx="104" cy="219" r="2.2" style="animation-delay:.4s"/>
+        <circle class="twinkle" cx="150" cy="221" r="2.2" style="animation-delay:1.6s"/>
+        <circle class="twinkle" cx="198" cy="210" r="2.2" style="animation-delay:1.1s"/>
+        <circle class="twinkle" cx="88"  cy="312" r="2.2" style="animation-delay:2s"/>
+        <circle class="twinkle" cx="150" cy="315" r="2.2" style="animation-delay:.6s"/>
+        <circle class="twinkle" cx="214" cy="302" r="2.2" style="animation-delay:1.3s"/>
+      </g>
+      <!-- star -->
+      <circle cx="150" cy="36" r="26" fill="url(#glow)"/>
+      <path d="M150 20 L154.5 31 L166 32 L157 39.5 L160 51 L150 44.5 L140 51 L143 39.5 L134 32 L145.5 31 Z" fill="#E2B866" stroke="#C99A48" stroke-width=".8"/>
+    </svg>
+    <div id="tags"></div>
+    <div class="empty" id="empty" hidden>還沒有便條，<br>來掛上第一張吧！</div>
+  </div>
+
+  <div class="cta">
+    <a class="btn" href="index.html">我也要寫一張</a>
+  </div>
+</main>
+
+<div class="overlay" id="read" role="dialog" aria-modal="true" aria-label="感恩便條">
+  <div class="paper" id="rPaper">
+    <p id="rText"></p>
+    <p id="rName"></p>
+  </div>
+  <div class="rnav">
+    <button class="btn ghost" id="prev">上一張</button>
+    <button class="btn ghost" id="closeR">收起</button>
+    <button class="btn ghost" id="next">下一張</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const API = (window.GRATITUDE_API || '').trim();
+const $ = id => document.getElementById(id);
+const DEMO = [
+  {t:1,name:'小太陽',text:'謝謝自己今年沒有放棄數學，雖然還是很難，但我有在進步。',color:'honey'},
+  {t:2,name:'',text:'謝謝你每天早起，就算很累也還是來上學。',color:'cream'},
+  {t:3,name:'星星',text:'謝謝我自己，在難過的時候還是願意跟朋友說。',color:'sage'},
+  {t:4,name:'阿布',text:'今年最感謝的是，我學會了對自己溫柔一點。',color:'blush'},
+  {t:5,name:'',text:'辛苦了！明年也要繼續加油喔。',color:'cream'},
+  {t:6,name:'貓咪',text:'謝謝自己鼓起勇氣參加社團，認識了好多人。',color:'honey'},
+  {t:7,name:'',text:'謝謝你照顧弟弟妹妹，你也值得被照顧。',color:'sage'},
+  {t:8,name:'晴天',text:'雖然考試沒有考好，但我知道我有盡力。',color:'blush'}
+];
+
+/* deterministic random */
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function halfW(y){
+  let h=0;
+  if(y>=40&&y<=152) h=Math.max(h,(y-40)/112*78);
+  if(y>=100&&y<=242) h=Math.max(h,(y-100)/142*98);
+  if(y>=180&&y<=342) h=Math.max(h,(y-180)/162*118);
+  return h;
+}
+function layout(count){
+  const pts=[];
+  for(let i=0;i<count;i++){
+    const r=rng(i*9973+17); let best=null, bestD=-1;
+    for(let k=0;k<28;k++){
+      let y, hw, tries=0;
+      do{ y=72+r()*246; hw=halfW(y)-11; }while(hw<4 && ++tries<20);
+      if(hw<4) continue;
+      const x=150+(r()*2-1)*hw;
+      let d=1e9; for(const p of pts){ const dx=p.x-x, dy=(p.y-y)*1.3; d=Math.min(d,dx*dx+dy*dy); }
+      if(d>bestD){ bestD=d; best={x,y,r:(r()*2-1)*6,d:-r()*4.5}; }
+    }
+    pts.push(best||{x:150,y:200,r:0,d:0});
+  }
+  return pts;
+}
+function tagWidth(n){ return n<=30?10.5 : n<=60?7.5 : n<=120?5.4 : n<=220?4.2 : 3.3; }
+
+let notes=[], seen=new Set(), first=true, idx=0;
+const keyOf = n => n.t+'|'+n.text;
+
+function render(list){
+  notes = list.slice().sort((a,b)=>a.t-b.t);
+  const box=$('tags'); box.innerHTML='';
+  const pts=layout(notes.length), w=tagWidth(notes.length);
+  notes.forEach((n,i)=>{
+    const p=pts[i], b=document.createElement('button');
+    b.className='tag'; b.dataset.c=['cream','sage','blush','honey'].includes(n.color)?n.color:'cream';
+    b.style.left=(p.x/300*100)+'%'; b.style.top=(p.y/400*100)+'%';
+    b.style.setProperty('--w',w+'%'); b.style.setProperty('--r',p.r+'deg'); b.style.setProperty('--d',p.d+'s');
+    b.setAttribute('aria-label','打開一張感恩便條');
+    b.innerHTML='<i></i>';
+    const k=keyOf(n);
+    if(!first && !seen.has(k)) b.classList.add('new');
+    b.onclick=()=>openNote(i);
+    box.appendChild(b);
+  });
+  seen = new Set(notes.map(keyOf)); first=false;
+  $('empty').hidden = notes.length>0;
+  $('count').textContent = notes.length ? '已經有 '+notes.length+' 張感恩便條掛在樹上，點一張來讀讀看' : '等待第一張感恩便條';
+}
+
+async function load(){
+  if(!API){ $('demo').hidden=false; render(DEMO); return; }
+  try{
+    const r = await fetch(API + (API.includes('?')?'&':'?') + 't=' + Date.now());
+    const j = await r.json();
+    if(j && j.ok) render(j.notes||[]);
+  }catch(e){
+    if(first) $('count').textContent='暫時讀不到感恩樹，稍後會自動再試一次';
+  }
+}
+load();
+if(API) setInterval(()=>{ if(!document.hidden && !$('read').classList.contains('open')) load(); }, 30000);
+
+/* reading */
+const read=$('read');
+function openNote(i){
+  idx=(i+notes.length)%notes.length; const n=notes[idx];
+  $('rPaper').dataset.color = ['cream','sage','blush','honey'].includes(n.color)?n.color:'cream';
+  $('rText').textContent = n.text;
+  $('rName').textContent = '—— ' + (n.name || '匿名');
+  read.classList.add('open'); $('closeR').focus();
+}
+function closeNote(){ read.classList.remove('open'); }
+$('closeR').onclick=closeNote;
+$('prev').onclick=()=>openNote(idx-1);
+$('next').onclick=()=>openNote(idx+1);
+read.addEventListener('click',e=>{ if(e.target===read) closeNote(); });
+document.addEventListener('keydown',e=>{
+  if(!read.classList.contains('open')) return;
+  if(e.key==='Escape') closeNote();
+  if(e.key==='ArrowLeft') openNote(idx-1);
+  if(e.key==='ArrowRight') openNote(idx+1);
+});
+</script>
+</body>
+</html>
