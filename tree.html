@@ -56,35 +56,74 @@ main{display:flex;flex-direction:column;align-items:center;padding:0 1rem 3rem;t
 #rName{text-align:right;margin:.6rem 0 0;color:rgba(74,64,51,.8)}
 .rnav{display:flex;gap:.8rem;margin-top:1.4rem}
 #read .btn.ghost{color:#F6EEDA;border-color:rgba(246,238,218,.5);padding:.7rem 1.4rem}
+
+/* ---------- 點燈模式（12/24 起） ---------- */
+body.lit{
+  --bg:#17211B; --bg2:#2B3A2D; --ink:#F3ECD8; --soft:#C7C2AA; --gold:#E4BC6C; --gold-soft:#9C8455; --line:#4B5747;
+  color-scheme:dark;
+}
+body.lit .treebox::before{
+  content:"";position:absolute;left:-12%;right:-12%;top:-4%;bottom:6%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(240,196,110,.22),rgba(240,196,110,.06) 60%,transparent);
+  pointer-events:none;
+}
+body.lit #starGlow{animation:pulse 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.35);opacity:.75}}
+.stats{display:flex;justify-content:center;gap:2.6rem;margin:1.1rem 0 .2rem}
+.stats div{display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.stats b{font-size:clamp(2.2rem,8vw,3.1rem);font-weight:600;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.stats span{font-size:.88rem;color:var(--soft);letter-spacing:.12em}
+.countdown{margin:.9rem auto 0;display:inline-block;padding:.45rem 1.1rem;border:1px solid var(--gold-soft);border-radius:999px;
+  color:var(--ink);font-size:.9rem;letter-spacing:.08em}
+.countdown:empty{display:none}
+.light-row{display:flex;flex-direction:column;align-items:center;gap:.6rem;margin-top:1.4rem}
+#lightMsg{color:var(--soft);font-size:.9rem;letter-spacing:.05em;min-height:1.2em;margin:0;max-width:22rem;text-wrap:balance}
+#lightBtn{background:linear-gradient(180deg,#F2CF83,#D9A851);color:#3B2C12;box-shadow:0 0 0 0 rgba(242,207,131,.6);animation:beckon 2.4s ease-in-out infinite}
+#lightBtn:disabled{animation:none;opacity:.7}
+@keyframes beckon{50%{box-shadow:0 0 0 10px rgba(242,207,131,0)}}
+.ub{transform-box:fill-box;transform-origin:center}
+.ub.pop{animation:pop 1.1s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{0%{transform:scale(0)}40%{transform:scale(3.2)}100%{transform:scale(1)}}
+.tag.hang{animation:grow .8s cubic-bezier(.3,1.5,.5,1) both,sway 4.5s ease-in-out infinite;animation-delay:var(--hd),var(--d)}
+body.lit .cta .btn.ghost{color:var(--ink)}
+.sharebar{margin-top:1.4rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--soft);font-size:.85rem}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){ .tag.hang{animation:none} }
 </style>
 </head>
 <body>
 <nav class="top">
   <a class="brand" href="index.html">歲末感恩</a>
-  <a class="link" href="index.html">我也要寫一張 →</a>
+  <a class="link" href="index.html" id="navLink">我也要寫一張 →</a>
 </nav>
 <main>
   <header>
-    <p class="eyebrow">歲末感恩</p>
+    <p class="eyebrow" id="eyebrow">歲末感恩</p>
     <h1>感恩樹</h1>
     <p class="lead" id="count">正在把便條掛上樹…</p>
+    <div class="stats" id="stats" hidden>
+      <div><b id="nNotes">0</b><span>張感恩便條</span></div>
+      <div><b id="nLights">0</b><span>盞為大家點的燈</span></div>
+    </div>
+    <p class="countdown" id="cd"></p>
   </header>
   <p class="demo" id="demo" hidden>示範模式：網站還沒連接 Google 試算表，目前顯示的是範例便條。</p>
 
   <div class="treebox" id="box">
     <svg class="tree" viewBox="0 0 300 400" aria-hidden="true">
       <defs>
-        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tree1)"/><stop offset="1" stop-color="var(--tree2)"/></linearGradient>
-        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tree1)"/><stop offset="1" stop-color="var(--tree3)"/></linearGradient>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5C7A55"/><stop offset="1" stop-color="#45623F"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5C7A55"/><stop offset="1" stop-color="#36502F"/></linearGradient>
+        <radialGradient id="bulb"><stop offset="0" stop-color="#FFF4D2"/><stop offset=".4" stop-color="#F5D48A" stop-opacity=".95"/><stop offset="1" stop-color="#F5D48A" stop-opacity="0"/></radialGradient>
         <radialGradient id="glow"><stop offset="0" stop-color="#F7DFA6" stop-opacity=".9"/><stop offset="1" stop-color="#F7DFA6" stop-opacity="0"/></radialGradient>
       </defs>
       <ellipse cx="150" cy="378" rx="120" ry="10" fill="#000" opacity=".08"/>
-      <rect x="138" y="335" width="24" height="44" rx="3" fill="var(--trunk)"/>
+      <rect x="138" y="335" width="24" height="44" rx="3" fill="#7A5A3C"/>
       <path d="M150 180 L32 342 Q150 360 268 342 Z" fill="url(#g2)"/>
       <path d="M150 100 L52 242 Q150 258 248 242 Z" fill="url(#g2)"/>
       <path d="M150 40 L72 152 Q150 166 228 152 Z" fill="url(#g1)"/>
       <!-- garlands -->
-      <g fill="none" stroke="var(--gold-soft)" stroke-width="1.3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".9">
+      <g fill="none" stroke="#D9BE8C" stroke-width="1.3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".9">
         <path d="M98 118 Q150 140 196 112"/>
         <path d="M76 205 Q150 236 222 196"/>
         <path d="M58 296 Q150 334 244 286"/>
@@ -100,16 +139,27 @@ main{display:flex;flex-direction:column;align-items:center;padding:0 1rem 3rem;t
         <circle class="twinkle" cx="150" cy="315" r="2.2" style="animation-delay:.6s"/>
         <circle class="twinkle" cx="214" cy="302" r="2.2" style="animation-delay:1.3s"/>
       </g>
+      <g id="userLights"></g>
       <!-- star -->
-      <circle cx="150" cy="36" r="26" fill="url(#glow)"/>
+      <circle id="starGlow" cx="150" cy="36" r="26" fill="url(#glow)"/>
       <path d="M150 20 L154.5 31 L166 32 L157 39.5 L160 51 L150 44.5 L140 51 L143 39.5 L134 32 L145.5 31 Z" fill="#E2B866" stroke="#C99A48" stroke-width=".8"/>
     </svg>
     <div id="tags"></div>
     <div class="empty" id="empty" hidden>還沒有便條，<br>來掛上第一張吧！</div>
   </div>
 
+  <div class="light-row" id="lightRow" hidden>
+    <button class="btn" id="lightBtn">為大家點一盞燈</button>
+    <p id="lightMsg" aria-live="polite">沒有寫便條也沒關係，<br>點一盞燈，陪伴每一個努力的人</p>
+  </div>
+
   <div class="cta">
-    <a class="btn" href="index.html">我也要寫一張</a>
+    <a class="btn" href="index.html" id="ctaMain">我也要寫一張</a>
+  </div>
+
+  <div class="sharebar" id="shareBar" hidden>
+    <button class="btn ghost" id="shareBtn">下載分享圖</button>
+    <span>產生一張 1040×1040 的圖，顯示目前感恩樹上的真實便條與數字，可直接用在 LINE 推播</span>
   </div>
 </main>
 
@@ -142,6 +192,7 @@ const DEMO = [
 
 /* deterministic random */
 function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+/* ---- 三層聖誕樹的輪廓（便條和燈都排在這個範圍內） ---- */
 function halfW(y){
   let h=0;
   if(y>=40&&y<=152) h=Math.max(h,(y-40)/112*78);
@@ -149,6 +200,7 @@ function halfW(y){
   if(y>=180&&y<=342) h=Math.max(h,(y-180)/162*118);
   return h;
 }
+window.__halfW=halfW;
 function layout(count){
   const pts=[];
   for(let i=0;i<count;i++){
@@ -167,13 +219,16 @@ function layout(count){
 }
 function tagWidth(n){ return n<=30?10.5 : n<=60?7.5 : n<=120?5.4 : n<=220?4.2 : 3.3; }
 
-let notes=[], seen=new Set(), first=true, idx=0;
+let notes=[], seen=new Set(), first=true, idx=0, lastLayout=null, lights=0;
 const keyOf = n => n.t+'|'+n.text;
 
 function render(list){
   notes = list.slice().sort((a,b)=>a.t-b.t);
   const box=$('tags'); box.innerHTML='';
-  const pts=layout(notes.length), w=tagWidth(notes.length);
+  const w=tagWidth(notes.length), pts=layout(notes.length);
+  lastLayout={w,pts};
+  const ceremony = first && PHASE!=='before' && !REDUCED;
+  const stagger = Math.min(90, 2400/Math.max(1,notes.length));
   notes.forEach((n,i)=>{
     const p=pts[i], b=document.createElement('button');
     b.className='tag'; b.dataset.c=['cream','sage','blush','honey'].includes(n.color)?n.color:'cream';
@@ -183,20 +238,205 @@ function render(list){
     b.innerHTML='<i></i>';
     const k=keyOf(n);
     if(!first && !seen.has(k)) b.classList.add('new');
+    if(ceremony){ b.classList.add('hang'); b.style.setProperty('--hd',(i*stagger)+'ms'); }
     b.onclick=()=>openNote(i);
     box.appendChild(b);
   });
+  const wasFirst = first;
   seen = new Set(notes.map(keyOf)); first=false;
   $('empty').hidden = notes.length>0;
-  $('count').textContent = notes.length ? '已經有 '+notes.length+' 張感恩便條掛在樹上，點一張來讀讀看' : '等待第一張感恩便條';
+  if(PHASE==='before'){
+    $('count').textContent = notes.length ? '已經有 '+notes.length+' 張感恩便條掛在樹上，點一張來讀讀看' : '等待第一張感恩便條';
+  } else {
+    countTo($('nNotes'), notes.length, wasFirst);
+  }
 }
 
+/* ---------- 活動時程（台灣時間） ---------- */
+const LIGHT_START = Date.parse('2026-12-24T00:00:00+08:00');
+const CLOSE_AT    = Date.parse('2026-12-31T23:59:59+08:00');
+const QS = new URLSearchParams(location.search);
+const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function phaseNow(){
+  const pv = QS.get('preview');
+  if(pv==='before'||pv==='light'||pv==='closed') return pv;
+  const now=Date.now();
+  return now<LIGHT_START ? 'before' : now<=CLOSE_AT ? 'light' : 'closed';
+}
+const PHASE = phaseNow();
+
+function countTo(el, target, animate){
+  const from = parseInt(el.textContent,10)||0;
+  if(!animate || REDUCED || from===target){ el.textContent=target; return; }
+  const t0=performance.now(), dur=1600;
+  (function step(t){
+    const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(from+(target-from)*e);
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+/* 每一盞「為大家點的燈」都畫在樹上 */
+const MAX_BULBS = 320;
+function bulbPos(i){
+  const r=rng(70000+i*131), hw=window.__halfW; let y,w,tries=0;
+  do{ y=60+r()*270; w=hw(y)*0.82; }while(w<8 && ++tries<20);
+  return {x:150+(r()*2-1)*w, y};
+}
+let bulbsDrawn=0, lightsShownOnce=false;
+function setLights(n, popLast){
+  lights=n;
+  if(PHASE==='before') return;
+  countTo($('nLights'), n, !lightsShownOnce);
+  const g=$('userLights'), NS='http://www.w3.org/2000/svg', target=Math.min(n,MAX_BULBS);
+  const firstTime=!lightsShownOnce; lightsShownOnce=true;
+  for(let i=bulbsDrawn;i<target;i++){
+    const p=bulbPos(i), c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',p.x.toFixed(1)); c.setAttribute('cy',p.y.toFixed(1)); c.setAttribute('r','2.7');
+    c.setAttribute('fill','url(#bulb)'); c.setAttribute('class','ub twinkle');
+    c.style.animationDelay=(-(i*0.37)%2.6).toFixed(2)+'s';
+    if(firstTime && !REDUCED){ c.style.opacity='0'; c.style.transition='opacity .6s'; setTimeout(()=>{c.style.opacity='';}, 2600+Math.min(i,120)*18); }
+    if(popLast && i===target-1 && !REDUCED){ c.classList.add('pop'); setTimeout(()=>c.classList.remove('pop'),1200); }
+    g.appendChild(c);
+  }
+  bulbsDrawn=Math.max(bulbsDrawn,target);
+}
+
+const LIT_KEY='gratitude-lit-2026';
+function alreadyLit(){ try{ return localStorage.getItem(LIT_KEY)==='1'; }catch(e){ return false; } }
+function markLit(){ try{ localStorage.setItem(LIT_KEY,'1'); }catch(e){} }
+function showLitState(){
+  $('lightBtn').disabled=true; $('lightBtn').textContent='你點的燈已經亮了';
+  $('lightMsg').textContent='謝謝你，為每一個努力的人點亮一盞燈';
+}
+$('lightBtn').onclick = async ()=>{
+  if(alreadyLit()) return showLitState();
+  $('lightBtn').disabled=true;
+  setLights(lights+1, true); markLit(); showLitState();
+  if(!API) return;
+  try{
+    const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'light'})});
+    const j=await r.json();
+    if(j && j.ok && typeof j.lights==='number' && j.lights>lights) setLights(j.lights);
+  }catch(e){ /* 已在畫面上點亮，下次重新整理會同步 */ }
+};
+
+function fmtLeft(ms){
+  const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4);
+  return d>0 ? d+' 天 '+h+' 小時' : h>0 ? h+' 小時 '+m+' 分' : m+' 分鐘';
+}
+function updateCountdown(){
+  if(PHASE==='light'){
+    const left = QS.get('preview')==='light' ? 7*864e5+3*36e5 : CLOSE_AT-Date.now();
+    $('cd').textContent = left>0 ? '12/31 23:59 封箱．還剩 '+fmtLeft(left) : '感恩信箱已封箱，謝謝每一份心意';
+  } else if(PHASE==='closed'){
+    $('cd').textContent='感恩信箱已封箱，謝謝每一份心意';
+  }
+}
+
+function applyPhase(){
+  if(PHASE==='before') return;
+  document.body.classList.add('lit');
+  $('eyebrow').textContent='平安夜起．感恩樹點燈';
+  $('count').textContent='每一張便條，都是一份謝謝自己的心意';
+  $('stats').hidden=false;
+  $('lightRow').hidden=false;
+  if(alreadyLit()) showLitState();
+  if(PHASE==='closed'){
+    $('ctaMain').textContent='抽一張感恩話籤'; $('ctaMain').href='index.html#draw';
+    $('navLink').textContent='抽一張感恩話籤 →'; $('navLink').href='index.html#draw';
+    $('ctaMain').classList.add('ghost');
+  } else {
+    $('ctaMain').classList.add('ghost');
+  }
+  updateCountdown(); setInterval(updateCountdown, 30000);
+}
+applyPhase();
+if(QS.has('share')) $('shareBar').hidden=false;
+
+/* ---------- 分享圖：把目前的感恩樹畫成 1040×1040 圖片 ---------- */
+const TAGC={cream:'#FBF5E6',sage:'#E3EBD9',blush:'#F6E1DA',honey:'#F7E7C4'};
+async function makeShareImage(){
+  const S=1040, c=document.createElement('canvas'); c.width=S; c.height=S;
+  const x=c.getContext('2d');
+  const FONT='"Noto Serif TC","Songti TC","PMingLiU",serif';
+  const nN=notes.length, nL=lights;
+  const words='歲末感恩感恩樹點燈平安夜起今年已有張感恩便條掛上盞為大家點的燈信箱封箱還有天小時點進來看看每一份心意謝謝自己的0123456789．｜，。月日:';
+  try{ await Promise.all([document.fonts.load('600 64px "Noto Serif TC"',words), document.fonts.load('400 30px "Noto Serif TC"',words)]); }catch(e){}
+
+  // background
+  const bg=x.createLinearGradient(0,0,0,S); bg.addColorStop(0,'#223126'); bg.addColorStop(1,'#141C17');
+  x.fillStyle=bg; x.fillRect(0,0,S,S);
+  const glow=x.createRadialGradient(S/2,640,40,S/2,640,520);
+  glow.addColorStop(0,'rgba(240,196,110,.30)'); glow.addColorStop(.6,'rgba(240,196,110,.08)'); glow.addColorStop(1,'rgba(240,196,110,0)');
+  x.fillStyle=glow; x.fillRect(0,0,S,S);
+  // small sparkles
+  const R=rng(4242); x.fillStyle='rgba(246,226,170,.55)';
+  for(let i=0;i<70;i++){ const px=R()*S, py=R()*S; if(Math.abs(px-S/2)<300 && py>260) continue; x.beginPath(); x.arc(px,py,R()*1.6+.4,0,7); x.fill(); }
+
+  // tree (serialize live SVG)
+  const svg=document.querySelector('#box svg.tree').cloneNode(true);
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg'); svg.setAttribute('width','300'); svg.setAttribute('height','400');
+  svg.querySelectorAll('[style]').forEach(e=>e.removeAttribute('style'));
+  svg.querySelectorAll('.twinkle').forEach(e=>e.removeAttribute('class'));
+  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  const img=await new Promise((ok,no)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url;});
+  const bh=724, bw=bh*3/4, bx=(S-bw)/2, by=234;
+  x.drawImage(img,bx,by,bw,bh);
+
+  // tags
+  if(lastLayout){
+    const tw=lastLayout.w/100*bw, th=tw*4/3;
+    notes.forEach((n,i)=>{
+      const p=lastLayout.pts[i]; if(!p) return;
+      const ax=bx+p.x/300*bw, ay=by+p.y/400*bh;
+      x.save(); x.translate(ax, ay-0.6*th); x.rotate(p.r*Math.PI/180); x.translate(-ax, -(ay-0.6*th));
+      x.strokeStyle='rgba(228,188,108,.9)'; x.lineWidth=1.2; x.beginPath(); x.moveTo(ax,ay-0.42*th); x.lineTo(ax,ay+0.05*th); x.stroke();
+      const l=ax-tw/2, r=ax+tw/2, b=ay+th;
+      x.shadowColor='rgba(0,0,0,.35)'; x.shadowBlur=6; x.shadowOffsetY=2;
+      x.fillStyle=TAGC[n.color]||TAGC.cream;
+      x.beginPath(); x.moveTo(l+.22*tw,ay); x.lineTo(l+.78*tw,ay); x.lineTo(r,ay+.18*th); x.lineTo(r,b); x.lineTo(l,b); x.lineTo(l,ay+.18*th); x.closePath(); x.fill();
+      x.shadowColor='transparent';
+      x.fillStyle='rgba(120,100,60,.35)'; x.beginPath(); x.arc(ax,ay+.17*th,tw*.07,0,7); x.fill();
+      x.restore();
+    });
+  }
+
+  // text
+  x.textAlign='center'; x.fillStyle='#E4BC6C'; x.font='400 30px '+FONT;
+  x.fillText('歲 末 感 恩 ． 感 恩 樹 點 燈', S/2, 78);
+  x.fillStyle='#F3ECD8'; x.font='600 64px '+FONT;
+  x.fillText('今年已有 '+nN+' 張感恩便條', S/2, 166);
+  x.fillStyle='#D9D2BA'; x.font='400 32px '+FONT;
+  const sub = nL>0 ? '還有 '+nL+' 盞為大家點的燈' : '每一張，都是一份謝謝自己的心意';
+  x.fillText(sub, S/2, 222);
+
+  // footer pill
+  const foot = PHASE==='closed' ? '感恩信箱已封箱．謝謝每一份心意' : '12/31 23:59 感恩信箱封箱．點進來看看感恩樹';
+  x.font='400 26px '+FONT; const fw=x.measureText(foot).width+64, fx=(S-fw)/2, fy=S-74;
+  x.fillStyle='rgba(20,28,23,.78)'; x.strokeStyle='rgba(228,188,108,.8)'; x.lineWidth=1.5;
+  x.beginPath(); x.roundRect(fx,fy,fw,50,25); x.fill(); x.stroke();
+  x.fillStyle='#F3ECD8'; x.fillText(foot, S/2, fy+34);
+
+  return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+$('shareBtn').onclick = async ()=>{
+  $('shareBtn').disabled=true; $('shareBtn').textContent='產生中…';
+  try{
+    const blob=await makeShareImage();
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    const d=new Date(); a.download='感恩樹分享圖-'+(d.getMonth()+1)+'月'+d.getDate()+'日.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  }catch(e){ alert('產生失敗，請重新整理後再試一次'); }
+  $('shareBtn').disabled=false; $('shareBtn').textContent='下載分享圖';
+};
+
 async function load(){
-  if(!API){ $('demo').hidden=false; render(DEMO); return; }
+  if(!API){ $('demo').hidden=false; render(DEMO); if(PHASE!=='before') setLights(lights||23); return; }
   try{
     const r = await fetch(API + (API.includes('?')?'&':'?') + 't=' + Date.now());
     const j = await r.json();
-    if(j && j.ok) render(j.notes||[]);
+    if(j && j.ok){ render(j.notes||[]); if(typeof j.lights==='number') setLights(j.lights); }
   }catch(e){
     if(first) $('count').textContent='暫時讀不到感恩樹，稍後會自動再試一次';
   }

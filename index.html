@@ -71,6 +71,10 @@ header{margin-top:1rem}
 #mailMsg{color:var(--soft);line-height:1.9;margin:0;min-height:3.8em}
 .mail-actions{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin-top:1.4rem;opacity:0;transition:opacity .5s}
 .mail-actions.show{opacity:1}
+.countdown{margin:1rem auto 0;display:inline-block;padding:.45rem 1.1rem;border:1px solid var(--gold-soft);border-radius:999px;font-size:.9rem;letter-spacing:.08em;color:var(--ink)}
+.countdown:empty{display:none}
+.closed-actions{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin-top:2rem}
+.closed-actions a{text-decoration:none}
 .treelink{margin-top:1.3rem;color:var(--gold);text-decoration:none;letter-spacing:.1em}
 
 /* draw */
@@ -135,6 +139,7 @@ header{margin-top:1rem}
     <p class="eyebrow">歲末感恩</p>
     <h1>寫一張感恩便條給自己</h1>
     <p class="lead">這一年辛苦了。<br>想謝謝自己什麼呢？</p>
+    <p class="countdown" id="cd"></p>
   </header>
 
   <div class="paper" id="note" data-color="cream">
@@ -166,6 +171,19 @@ header{margin-top:1rem}
     <p class="err" id="err" aria-live="polite"></p>
     <button class="btn" id="send">投入感恩信箱</button>
     <a href="#" class="skip" id="skip">先不寫，直接抽話籤</a>
+  </div>
+</section>
+
+<!-- 封箱後 -->
+<section class="screen" id="s-closed">
+  <header>
+    <p class="eyebrow">歲末感恩</p>
+    <h1>感恩信箱已封箱</h1>
+    <p class="lead">謝謝每一位寫下感恩便條的你。<br><span id="closedCount">這些心意都掛在感恩樹上了。</span></p>
+  </header>
+  <div class="closed-actions">
+    <a class="btn" href="tree.html">去看感恩樹</a>
+    <button class="btn ghost" id="closedDraw">抽一張感恩話籤</button>
   </div>
 </section>
 
@@ -294,6 +312,10 @@ function startMail(){
     } else if(res === 'ok'){
       $('mailTitle').textContent = '已投入感恩信箱';
       $('mailMsg').innerHTML = '你的便條已經匿名掛上感恩樹了。<br>謝謝你願意分享這份溫暖。';
+    } else if(res === 'closed'){
+      $('mailTitle').textContent = '感恩信箱已經封箱了';
+      $('mailMsg').innerHTML = '這張便條沒有掛上感恩樹，但它仍然屬於你。<br>可以下載保存，再去抽一張話籤。';
+      $('saveNote').hidden = false;
     } else if(res === 'offline'){
       $('mailTitle').textContent = '已投入感恩信箱';
       $('mailMsg').innerHTML = '（感恩樹還沒連接，這張便條沒有上傳。）';
@@ -312,7 +334,7 @@ async function submit(n){
   try{
     const r = await fetch(API, { method:'POST', body: JSON.stringify({ text:n.text, name:n.name, color:n.color }) });
     const j = await r.json();
-    return j && j.ok ? 'ok' : 'fail';
+    return j && j.ok ? 'ok' : (j && j.error==='closed' ? 'closed' : 'fail');
   }catch(e){ return 'fail'; }
 }
 $('retry').onclick = () => startMail();
@@ -428,6 +450,33 @@ $('again').onclick=()=>closeOv(draw);
 $('close').onclick=()=>closeOv();
 ov.addEventListener('click',e=>{if(e.target===ov) closeOv();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open')) closeOv();});
+
+/* ---------- 活動時程（台灣時間） ---------- */
+const LIGHT_START = Date.parse('2026-12-24T00:00:00+08:00');
+const CLOSE_AT    = Date.parse('2026-12-31T23:59:59+08:00');
+const QS = new URLSearchParams(location.search);
+const PHASE = (()=>{ const pv=QS.get('preview'); if(pv==='before'||pv==='light'||pv==='closed') return pv;
+  const now=Date.now(); return now<LIGHT_START?'before':now<=CLOSE_AT?'light':'closed'; })();
+function fmtLeft(ms){
+  const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4);
+  return d>0 ? d+' 天 '+h+' 小時' : h>0 ? h+' 小時 '+m+' 分' : m+' 分鐘';
+}
+function updateCountdown(){
+  if(PHASE!=='light') return;
+  const left = QS.get('preview')==='light' ? 7*864e5+3*36e5 : CLOSE_AT-Date.now();
+  $('cd').textContent = left>0 ? '12/31 23:59 封箱．還剩 '+fmtLeft(left) : '感恩信箱已封箱';
+}
+if(PHASE==='light'){ updateCountdown(); setInterval(updateCountdown,30000); }
+$('closedDraw').onclick = () => show('s-draw');
+if(PHASE==='closed'){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='s-closed'));
+  $('skip').hidden = true;
+  if(API){
+    fetch(API+(API.includes('?')?'&':'?')+'t='+Date.now()).then(r=>r.json()).then(j=>{
+      if(j && j.ok && j.notes && j.notes.length) $('closedCount').textContent='今年共有 '+j.notes.length+' 張感恩便條，掛滿了感恩樹。';
+    }).catch(()=>{});
+  }
+}
 
 if(location.hash==='#draw') show('s-draw');
 </script>
