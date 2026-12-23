@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>歲末感恩</title>
+<script>
+/* 12/31 23:59（台灣時間）封箱後，這個網址自動換成「羊年新希望」。
+   只有 index.html#draw（從感恩樹過來抽感恩話籤）會留在這一頁。 */
+(function(){
+  var CLOSE_AT=Date.parse('2026-12-31T23:59:59+08:00'), pv=new URLSearchParams(location.search).get('preview');
+  var closed = pv==='closed' || (pv!=='before' && pv!=='light' && Date.now()>CLOSE_AT);
+  if(closed && location.hash!=='#draw') location.replace('hope.html');
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -211,6 +220,7 @@ header{margin-top:1rem}
     <button class="btn ghost" id="retry" hidden>重新投遞</button>
     <button class="btn ghost" id="saveNote" hidden>下載我的便條</button>
   </div>
+  <a class="treelink" href="hope.html" id="mailHope" hidden>寫下你的新年新希望 →</a>
   <a class="treelink" href="tree.html" id="mailTree">去感恩樹看看 →</a>
 </section>
 
@@ -316,6 +326,7 @@ function startMail(){
       $('mailTitle').textContent = '感恩信箱已經封箱了';
       $('mailMsg').innerHTML = '這張便條沒有掛上感恩樹，但它仍然屬於你。<br>可以下載保存，再去抽一張話籤。';
       $('saveNote').hidden = false;
+      $('mailHope').hidden = false;
     } else if(res === 'offline'){
       $('mailTitle').textContent = '已投入感恩信箱';
       $('mailMsg').innerHTML = '（感恩樹還沒連接，這張便條沒有上傳。）';
@@ -466,7 +477,14 @@ function updateCountdown(){
   const left = QS.get('preview')==='light' ? 7*864e5+3*36e5 : CLOSE_AT-Date.now();
   $('cd').textContent = left>0 ? '12/31 23:59 封箱．還剩 '+fmtLeft(left) : '感恩信箱已封箱';
 }
-if(PHASE==='light'){ updateCountdown(); setInterval(updateCountdown,30000); }
+if(PHASE==='light'){
+  updateCountdown();
+  setInterval(()=>{
+    updateCountdown();
+    // 頁面一直開著跨過午夜：還沒動筆的人直接帶到新希望；正在寫的人不打斷
+    if(!QS.get('preview') && Date.now()>CLOSE_AT && $('s-write').classList.contains('active') && !text.value.trim()) location.replace('hope.html');
+  },30000);
+}
 $('closedDraw').onclick = () => show('s-draw');
 if(PHASE==='closed'){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='s-closed'));

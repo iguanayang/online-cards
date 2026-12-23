@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>青草地</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ink.css">
+<style>
+.stage{height:auto;min-height:100svh}
+.top{position:relative}
+.count{margin:.6rem 0 0;font-size:1.02rem;color:var(--ink2);letter-spacing:.06em;line-height:1.7}
+.count b{font-size:2.3rem;color:var(--red);font-weight:700;margin:0 .2rem;vertical-align:-.1em}
+.kinds{display:flex;justify-content:center;gap:.2rem;margin:.9rem auto 0;max-width:28rem}
+.kind{display:flex;flex-direction:column;align-items:center;width:4.1rem;font-size:.78rem;color:var(--ink2);letter-spacing:.04em}
+.kind img{width:3.2rem;height:auto}
+.kind b{font-size:1rem;color:var(--ink);font-weight:700}
+.demo{margin:.8rem auto 0;max-width:24rem;padding:.4rem .8rem;border:1px dashed var(--mist);border-radius:8px;font-size:.8rem;color:var(--ink2)}
+.field{position:relative;width:100%;aspect-ratio:400/500;margin-top:.6rem;overflow:hidden}
+.field svg.scene{position:absolute;inset:0}
+.fs{position:absolute;transform:translate(-50%,-100%);border:0;padding:0;background:none;cursor:pointer}
+.fs .hd{position:relative;animation:peek 5s ease-in-out infinite;animation-delay:var(--gd);transform-origin:50% 100%}
+@keyframes peek{0%,72%,100%{transform:translateY(0) rotate(0)}80%{transform:translateY(5%) rotate(-3deg)}90%{transform:translateY(-2%) rotate(2deg)}}
+.fs img{display:block;width:100%;height:auto;clip-path:inset(0 0 22% 0)}
+.fs.flip img{transform:scaleX(-1)}
+.fs .tag{position:absolute;width:15%;aspect-ratio:3/4;transform:translate(-50%,0);transform-origin:50% -20%;animation:tsw 3s ease-in-out infinite;animation-delay:var(--gd)}
+.fs .tag::before{content:"";position:absolute;left:50%;top:-28%;width:1.5px;height:30%;background:#7A5C3A}
+.fs .tag i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 40% 30%,#E2C394,#C9A273 60%,#B48B58);box-shadow:inset 0 0 0 1.5px #7A5C3A,0 2px 3px rgba(0,0,0,.25)}
+@keyframes tsw{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+.fs .tuft{position:absolute;left:-12%;right:-12%;bottom:18%;height:34%;pointer-events:none}
+.fs:focus-visible{outline:2px dashed var(--red);outline-offset:2px;border-radius:30%}
+.fs.mine{z-index:40}
+#ov{z-index:100}
+.fs.mine::after{content:"你的羊";position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;font-size:.75rem;background:var(--red);color:#F7EBDD;padding:.1rem .45rem;border-radius:999px;letter-spacing:.08em}
+.fs.new .hd{animation:popup 1.2s cubic-bezier(.3,1.5,.5,1) both,peek 5s ease-in-out 1.2s infinite}
+@keyframes popup{from{transform:translateY(60%);opacity:0}}
+.cta{display:flex;justify-content:center;padding:1.2rem 0 2.2rem}
+.cta a{text-decoration:none}
+#ov .plaque{width:min(70vw,260px);aspect-ratio:3/4;transform:scale(.85);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+#ov.open .plaque{transform:none}
+#rText{position:absolute;left:15%;right:15%;top:22%;bottom:28%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.3rem;line-height:1.65;color:#3A2915;white-space:pre-wrap;word-break:break-word;letter-spacing:.06em}
+#rName{position:absolute;left:0;right:0;bottom:13%;text-align:center;color:rgba(58,41,21,.75)}
+#rKind{color:#E8E0CF;margin:1rem 0 0;letter-spacing:.1em;font-size:.95rem}
+.rnav{display:flex;gap:.7rem;margin-top:1rem}
+.rnav .btn{padding:.6rem 1.2rem;font-size:.98rem;background:transparent;border:1.5px solid rgba(244,238,226,.6);color:#F4EEE2;box-shadow:none}
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="heads.js"></script>
+<div class="stage" id="stage">
+  <header class="top">
+    <nav class="nav"><a href="hope.html">羊年．新希望</a><a class="link" href="hope.html">寫一塊木牌 →</a></nav>
+    <div class="seal">羊年</div>
+    <h1>青草地</h1>
+    <p class="count" id="count">羊群正在探出頭來……</p>
+    <div class="kinds" id="kinds"></div>
+    <p class="demo" id="demo" hidden>示範模式：網站還沒連接 Google 試算表，目前顯示的是範例木牌。</p>
+  </header>
+
+  <div class="field" id="field">
+    <svg class="scene" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id="fw" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="5" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="2.2"/>
+        </filter>
+        <linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFD3B2"/><stop offset="1" stop-color="#9FAA7E"/></linearGradient>
+      </defs>
+      <path d="M0 50 C60 24 110 46 160 32 C210 18 250 44 300 38 C350 32 375 46 400 40 L400 130 L0 130 Z" fill="#9F998C" opacity=".32" filter="url(#fw)"/>
+      <path d="M0 84 C120 60 280 74 400 64 L400 500 L0 500 Z" fill="url(#mg)" opacity=".95" filter="url(#fw)"/>
+      <g id="grass" stroke="#4E5A3F" stroke-linecap="round" fill="none" opacity=".45"></g>
+    </svg>
+  </div>
+
+  <div class="cta"><a class="btn red" href="hope.html">我也要寫一塊木牌</a></div>
+</div>
+
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-label="新希望木牌">
+  <div class="plaque"><div id="rText"></div><div id="rName"></div></div>
+  <p id="rKind"></p>
+  <div class="rnav"><button class="btn" id="prev">上一塊</button><button class="btn" id="close">收起</button><button class="btn" id="next">下一塊</button></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const H=SHEEPHEADS.HEADS, rng=SHEEPHEADS.rng;
+const DEMO_TEXT=['每天睡前讀 10 分鐘書','數學不要再放棄','多陪奶奶說說話','學會好好睡覺','找到自己喜歡做的事','跟弟弟少吵一點架','每週運動兩次','勇敢在班上發言','把房間整理乾淨','存錢買一把吉他','考上想去的學校','對自己溫柔一點','早上不賴床','多交一個好朋友','每天說一句謝謝','學會游泳','把英文單字背起來','少滑一點手機','參加一次志工','練好一首歌','不要那麼在意別人的眼光','每週寫一篇日記','幫媽媽分擔家事','找到想念的科系','好好吃早餐','學一道菜煮給家人吃','打工存到第一筆錢','畫完一本素描本','每天走路回家','好好讀聖經','把字寫漂亮','學會說不','和爸爸多聊天','完成一次長跑','繼續保持笑容','不要害怕失敗'];
+const NAMES=['','小E','','阿羽','','星星','','','晴天','','小樹','','','Momo',''];
+const DEMO=DEMO_TEXT.map((t,i)=>({text:t,name:NAMES[i%NAMES.length],v:(i*7+3)%5,t:i}));
+const API=(window.GRATITUDE_API||'').trim();
+const MAX_DRAWN=160;   // 草地上最多畫出最新的 160 隻，總數照實顯示
+let all=[], sig=null;
+const myKey=m=>m.v+'|'+(m.name||'')+'|'+m.text;
+function readMine(){ try{ return JSON.parse(localStorage.getItem('hope2027-mine')||'[]').filter(m=>m&&m.v>=0&&m.v<5); }catch(e){ return []; } }
+// 青草地上的羊＝試算表裡的木牌；沒有分享（或沒送出）的木牌只有本人看得到，不計入總數
+function merge(hopes){
+  const left=readMine(), out=hopes.map(h=>{
+    const i=left.findIndex(m=>m.sent && myKey(m)===myKey(h));
+    if(i<0) return h; left.splice(i,1); return Object.assign({},h,{mine:true});
+  });
+  return out.concat(left.map(m=>Object.assign({},m,{mine:true,local:true})));
+}
+
+(()=>{ const R=rng(9), g=$('grass'); let d='';
+  for(let i=0;i<160;i++){ const x=R()*410-5, y=100+R()*400, h=5+R()*11, l=(R()-.5)*7; d+=`M${x.toFixed(1)} ${y.toFixed(1)}q${(l/2).toFixed(1)} ${(-h/2).toFixed(1)} ${l.toFixed(1)} ${(-h).toFixed(1)}`; }
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',d); p.setAttribute('stroke-width','1.5'); g.appendChild(p); })();
+
+const tuft=(seed)=>{ const R=rng(seed); let d=''; for(let i=0;i<22;i++){ const x=4+R()*92, h=40+R()*55, l=(R()-.5)*22; d+=`M${x.toFixed(1)} 100q${(l/2).toFixed(1)} ${(-h/2).toFixed(1)} ${l.toFixed(1)} ${(-h).toFixed(1)}`; }
+  return `<svg class="tuft" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 C20 70 80 70 100 100 Z" fill="#A9B386"/><path d="${d}" stroke="#5C6B45" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="${d}" stroke="#93A274" stroke-width="1.6" stroke-linecap="round" fill="none" transform="translate(2 4)"/></svg>`; };
+
+function layout(n){
+  const pts=[];
+  for(let i=0;i<n;i++){
+    const r=rng(i*7919+13); let best=null, bd=-1;
+    for(let k=0;k<30;k++){ const y=.3+r()*.66, x=.08+r()*.84; let d=1e9;
+      for(const p of pts){ const dx=(p.x-x)*1.2, dy=(p.y-y)*2.2; d=Math.min(d,dx*dx+dy*dy); }
+      if(d>bd){ bd=d; best={x,y,flip:r()<.5,gd:-r()*5}; } }
+    pts.push(best);
+  }
+  return pts;
+}
+const field=$('field');
+function render(hopes){
+  const next=merge(hopes), k=next.map(myKey).join('\n');
+  if(k===sig) return; sig=k; all=next;
+  const pub=all.filter(e=>!e.local), kinds=[0,0,0,0,0]; pub.forEach(e=>kinds[e.v]++);
+  $('count').innerHTML = pub.length ? '已經有<b>'+pub.length+'</b>隻羊，<br>帶著新希望來到青草地' : '青草地剛剛長好，<br>等待第一隻帶著新希望的羊';
+  $('kinds').innerHTML=H.map((h,i)=>`<div class="kind"><img src="${h.src}" alt=""><b>${kinds[i]}</b>${h.name}</div>`).join('');
+  field.querySelectorAll('.fs').forEach(n=>n.remove());
+  const from=Math.max(0,all.length-MAX_DRAWN), drawn=all.map((e,i)=>i).slice(from), pts=layout(drawn.length);
+  const base = drawn.length<=40?21 : drawn.length<=80?16 : 12;
+  drawn.sort((a,b)=>pts[a-from].y-pts[b-from].y).forEach(i=>{
+    const e=all[i], p=pts[i-from], h=H[e.v], depth=.55+.45*(p.y-.3)/.66;
+    const hx = p.flip ? 1-h.hang[0] : h.hang[0];
+    const b=document.createElement('button');
+    b.className='fs'+(p.flip?' flip':'')+(e.mine?' mine new':'');
+    b.style.cssText=`left:${p.x*100}%;top:${p.y*100}%;width:${base*depth}%`;
+    b.style.setProperty('--gd',p.gd+'s');
+    b.setAttribute('aria-label','讀'+h.name+'角上的新希望木牌');
+    b.innerHTML=`<div class="hd"><img src="${h.src}" alt="" loading="lazy"><span class="tag" style="left:${hx*100}%;top:${h.hang[1]*100+3}%"><i></i></span></div>${tuft(i*31+7)}`;
+    b.onclick=()=>openNote(i);
+    field.appendChild(b);
+  });
+}
+async function load(){
+  if(!API){ $('demo').hidden=false; render(DEMO); return; }
+  try{
+    const r=await fetch(API+(API.includes('?')?'&':'?')+'type=hope&t='+Date.now()), j=await r.json();
+    if(!j || !j.ok || !Array.isArray(j.hopes)) throw 0;
+    if(!ov.classList.contains('open')) render(j.hopes.filter(h=>h.v>=0&&h.v<5));
+  }catch(e){ if(sig===null) $('count').textContent='暫時讀不到青草地，稍後會自動再試一次'; }
+}
+
+let idx=0; const ov=$('ov');
+function openNote(i){
+  idx=(i+all.length)%all.length; const e=all[idx];
+  $('rText').textContent=e.text; $('rName').textContent='—— '+(e.name||'匿名');
+  $('rKind').textContent='掛在'+H[e.v].name+'的角上'+(e.local&&!e.sent?'．這是你的木牌，只有你看得到':e.mine?'．這是你的木牌':'');
+  ov.classList.add('open'); $('close').focus();
+}
+$('close').onclick=()=>ov.classList.remove('open');
+$('prev').onclick=()=>openNote(idx-1);
+$('next').onclick=()=>openNote(idx+1);
+ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open'); });
+document.addEventListener('keydown',e=>{ if(!ov.classList.contains('open')) return;
+  if(e.key==='Escape') ov.classList.remove('open'); if(e.key==='ArrowLeft') openNote(idx-1); if(e.key==='ArrowRight') openNote(idx+1); });
+
+load();
+if(API) setInterval(()=>{ if(!document.hidden) load(); },30000);
+}
+</script>
+</body>
+</html>

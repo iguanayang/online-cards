@@ -154,6 +154,7 @@ body.lit .cta .btn.ghost{color:var(--ink)}
   </div>
 
   <div class="cta">
+    <a class="btn" href="hope.html" id="ctaHope" style="color:#3B2C12" hidden>寫下新年新希望</a>
     <a class="btn" href="index.html" id="ctaMain">我也要寫一張</a>
   </div>
 
@@ -344,7 +345,9 @@ function applyPhase(){
   if(alreadyLit()) showLitState();
   if(PHASE==='closed'){
     $('ctaMain').textContent='抽一張感恩話籤'; $('ctaMain').href='index.html#draw';
-    $('navLink').textContent='抽一張感恩話籤 →'; $('navLink').href='index.html#draw';
+    $('navLink').textContent='羊年新希望 →'; $('navLink').href='hope.html';
+    document.querySelector('.brand').href='tree.html';
+    $('ctaHope').hidden=false;
     $('ctaMain').classList.add('ghost');
   } else {
     $('ctaMain').classList.add('ghost');
